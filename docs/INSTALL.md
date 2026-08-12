@@ -30,8 +30,10 @@ git clone https://github.com/reloadlife/agents.git
 cd agents
 make web          # if changing web/; committed dist is enough for Go-only
 make test && make build
-make install      # → ~/.local/bin (non-root)
-# or: sudo install -m 755 bin/agentsd bin/agentsctl /usr/local/bin/
+make install      # → ~/.local/bin + man pages under ~/.local/share/man (non-root)
+# or: PREFIX=/usr/local sudo make install
+# man pages: man agentsctl · man agentsd · man agents
+# regenerate from scdoc sources: make man   # requires scdoc
 ```
 
 ## Non-root install (recommended)
