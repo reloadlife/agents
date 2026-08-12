@@ -4,10 +4,27 @@ COMMIT   ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 DATE     ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS  := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 PREFIX   ?= $(HOME)/.local
+# Packaging root (empty for normal installs). Example: make install DESTDIR=/tmp/pkg PREFIX=/usr/local
+DESTDIR  ?=
+BINDIR   := $(DESTDIR)$(PREFIX)/bin
 
-.PHONY: all build web install test fmt vet tidy clean run-daemon smoke release-check
+.PHONY: all build web install uninstall help test fmt vet tidy clean run-daemon smoke release-check
 
 all: build
+
+help:
+	@echo "Targets:"
+	@echo "  make build       Build bin/agentsd and bin/agentsctl"
+	@echo "  make install     Build and install to \$$(PREFIX)/bin (default: ~/.local/bin)"
+	@echo "  make uninstall   Remove installed binaries from \$$(PREFIX)/bin"
+	@echo "  make web         Rebuild embedded browser UI (bun or npm)"
+	@echo "  make test        Run unit tests"
+	@echo "  make clean       Remove bin/, dist/, .jobs/"
+	@echo ""
+	@echo "Variables:"
+	@echo "  PREFIX=$(PREFIX)"
+	@echo "  DESTDIR=$(DESTDIR)   (optional packaging root)"
+	@echo "  BINDIR=$(BINDIR)"
 
 # Rebuild embedded browser UI (requires bun or npm). Output: internal/webui/dist
 web:
@@ -26,9 +43,13 @@ build:
 	go build -ldflags "$(LDFLAGS)" -o bin/agentsctl ./cmd/agentsctl
 
 install: build
-	mkdir -p "$(PREFIX)/bin"
-	install -m 755 bin/agentsd bin/agentsctl "$(PREFIX)/bin/"
-	@echo "installed to $(PREFIX)/bin"
+	mkdir -p "$(BINDIR)"
+	install -m 755 bin/agentsd bin/agentsctl "$(BINDIR)/"
+	@echo "installed to $(BINDIR)"
+
+uninstall:
+	rm -f "$(BINDIR)/agentsd" "$(BINDIR)/agentsctl"
+	@echo "removed from $(BINDIR)"
 
 test:
 	go test ./...
