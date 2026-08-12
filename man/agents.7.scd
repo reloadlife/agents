@@ -18,14 +18,15 @@ agents - remote control plane for AI coding CLIs
 
 Typical flow:
 
-. Install *agentsd* and *agentsctl* (_make install_ or the release installer).
-. Configure _~/.config/agentsd/config.toml_ and _AGENTSD_TOKEN_.
-. Start *agentsd serve*.
-. On the client: _agentsctl config init_, then _agentsctl_ (TUI) or
-  _agentsctl session start -a claude --open_.
+. Install with _make install_ (binaries, man pages, local *systemd --user*
+  unit, starter config + token under _~/.config/agentsd_).
+. Edit _~/.config/agentsd/config.toml_ (_workspace_root_, allowlist, agents).
+. _systemctl --user enable --now agentsd_ (see *agentsd.service*(5)).
+. On the client: _agentsctl config init_ (same token), then _agentsctl_
+  (TUI) or _agentsctl session start -a claude --open_.
 
 # SEE ALSO
 
-*agentsctl*(1), *agentsd*(8)
+*agentsctl*(1), *agentsd*(8), *agentsd.service*(5)
 
 https://github.com/reloadlife/agents

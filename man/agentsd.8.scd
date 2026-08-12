@@ -146,15 +146,25 @@ opt-in and can store full TTY scrollback including secrets typed into agents.
 
 # EXAMPLES
 
-Foreground serve (user install):
+Local install (binaries, man pages, systemd --user unit, starter config):
 
-	export AGENTSD_TOKEN=$(openssl rand -hex 32)
-	agentsd serve --config ~/.config/agentsd/config.toml
-
-systemd --user (after copying the example unit):
-
+	make install
+	# edit ~/.config/agentsd/config.toml
 	systemctl --user enable --now agentsd
 	journalctl --user -u agentsd -f
+
+Skip the user unit:
+
+	make install SYSTEMD_USER=0
+
+Install and enable in one step:
+
+	make install SYSTEMD_ENABLE=1
+
+Foreground serve without systemd:
+
+	set -a; source ~/.config/agentsd/env; set +a
+	agentsd serve --config ~/.config/agentsd/config.toml
 
 Self-update:
 
@@ -163,7 +173,7 @@ Self-update:
 
 # SEE ALSO
 
-*agentsctl*(1), *tmux*(1), *systemctl*(1)
+*agentsctl*(1), *agentsd.service*(5), *agents*(7), *tmux*(1), *systemctl*(1)
 
 Install and deploy guide: docs/INSTALL.md in the source tree.++
 Project: https://github.com/reloadlife/agents

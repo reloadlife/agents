@@ -231,7 +231,7 @@ Open the TUI picker or browser UI:
 
 # SEE ALSO
 
-*agentsd*(8), *tmux*(1)
+*agentsd*(8), *agentsd.service*(5), *agents*(7), *tmux*(1)
 
 Project documentation: https://github.com/reloadlife/agents
 

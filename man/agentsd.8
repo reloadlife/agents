@@ -207,18 +207,32 @@ opt\-in and can store full TTY scrollback including secrets typed into agents.\&
 .PP
 .SH EXAMPLES
 .PP
-Foreground serve (user install):
+Local install (binaries, man pages, systemd \-\-user unit, starter config):
 .PP
 .RS 4
-export AGENTSD_TOKEN=$(openssl rand \-hex 32)
-agentsd serve \-\-config \(ti/.\&config/agentsd/config.\&toml
-.PP
-.RE
-systemd \-\-user (after copying the example unit):
-.PP
-.RS 4
+make install
+# edit \(ti/.\&config/agentsd/config.\&toml
 systemctl \-\-user enable \-\-now agentsd
 journalctl \-\-user \-u agentsd \-f
+.PP
+.RE
+Skip the user unit:
+.PP
+.RS 4
+make install SYSTEMD_USER=0
+.PP
+.RE
+Install and enable in one step:
+.PP
+.RS 4
+make install SYSTEMD_ENABLE=1
+.PP
+.RE
+Foreground serve without systemd:
+.PP
+.RS 4
+set \-a; source \(ti/.\&config/agentsd/env; set +a
+agentsd serve \-\-config \(ti/.\&config/agentsd/config.\&toml
 .PP
 .RE
 Self\-update:
@@ -230,7 +244,7 @@ agentsd update \-\-check
 .RE
 .SH SEE ALSO
 .PP
-\fBagentsctl\fR(1), \fBtmux\fR(1), \fBsystemctl\fR(1)
+\fBagentsctl\fR(1), \fBagentsd.\&service\fR(5), \fBagents\fR(7), \fBtmux\fR(1), \fBsystemctl\fR(1)
 .PP
 Install and deploy guide: docs/INSTALL.\&md in the source tree.\&
 .br

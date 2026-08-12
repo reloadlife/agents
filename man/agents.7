@@ -31,18 +31,19 @@ Typical flow:
 .PP
 .PD 0
 .IP 1. 4
-Install \fBagentsd\fR and \fBagentsctl\fR (\fImake install\fR or the release installer).\&
+Install with \fImake install\fR (binaries, man pages, local \fBsystemd \-\-user\fR
+unit, starter config + token under \fI\(ti/.\&config/agentsd\fR).\&
 .IP 2. 4
-Configure \fI\(ti/.\&config/agentsd/config.\&toml\fR and \fIAGENTSD_TOKEN\fR.\&
+Edit \fI\(ti/.\&config/agentsd/config.\&toml\fR (\fIworkspace_root\fR, allowlist, agents).\&
 .IP 3. 4
-Start \fBagentsd serve\fR.\&
+\fIsystemctl \-\-user enable \-\-now agentsd\fR (see \fBagentsd.\&service\fR(5)).\&
 .IP 4. 4
-On the client: \fIagentsctl config init\fR, then \fIagentsctl\fR (TUI) or
-\fIagentsctl session start \-a claude \-\-open\fR.\&
+On the client: \fIagentsctl config init\fR (same token), then \fIagentsctl\fR
+(TUI) or \fIagentsctl session start \-a claude \-\-open\fR.\&
 .PD
 .PP
 .SH SEE ALSO
 .PP
-\fBagentsctl\fR(1), \fBagentsd\fR(8)
+\fBagentsctl\fR(1), \fBagentsd\fR(8), \fBagentsd.\&service\fR(5)
 .PP
 https://github.\&com/reloadlife/agents
