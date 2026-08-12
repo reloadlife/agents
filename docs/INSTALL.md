@@ -30,8 +30,12 @@ git clone https://github.com/reloadlife/agents.git
 cd agents
 make web          # if changing web/; committed dist is enough for Go-only
 make test && make build
-make install      # → ~/.local/bin (non-root)
-# or: sudo install -m 755 bin/agentsd bin/agentsctl /usr/local/bin/
+make install      # binaries + man pages + local systemd --user unit + starter config
+# or: make install SYSTEMD_ENABLE=1   # also enable --now
+# or: make install SYSTEMD_USER=0     # skip systemd / config seeding
+# or: PREFIX=/usr/local sudo make install SYSTEMD_USER=0
+# man: agentsctl(1) agentsd(8) agentsd.service(5) agents(7)
+# regenerate man from scdoc: make man
 ```
 
 ## Non-root install (recommended)
@@ -39,22 +43,18 @@ make install      # → ~/.local/bin (non-root)
 Run `agentsd` as your own user with a **systemd user unit** — no root daemon, configs under `$HOME`.
 
 ```bash
-make build && make install   # ~/.local/bin
+make install
+# installs:
+#   ~/.local/bin/{agentsd,agentsctl}
+#   ~/.local/share/man/man{1,5,7,8}/...
+#   ~/.config/systemd/user/agentsd.service
+#   ~/.config/agentsd/config.toml   (from example, if missing)
+#   ~/.config/agentsd/env           (new AGENTSD_TOKEN, if missing)
+#   ~/.local/share/agents/
 
-mkdir -p ~/.config/agentsd ~/.local/share/agents
-cp config.example.toml ~/.config/agentsd/config.toml
-# edit workspace_root, allow.paths, agents.*
+# edit workspace_root, allow.paths, agents.*, jobs_dir in:
+#   ~/.config/agentsd/config.toml
 
-umask 077
-echo "AGENTSD_TOKEN=$(openssl rand -hex 32)" > ~/.config/agentsd/env
-chmod 600 ~/.config/agentsd/env
-
-# point jobs_dir at a writable path, e.g. in config.toml:
-#   jobs_dir = "/home/YOU/.local/share/agents/jobs"
-#   workspace_root = "/home/YOU/work"
-
-cp deploy/agentsd.user.service ~/.config/systemd/user/agentsd.service
-systemctl --user daemon-reload
 systemctl --user enable --now agentsd
 # optional: survive logout
 loginctl enable-linger "$USER"
@@ -62,12 +62,12 @@ loginctl enable-linger "$USER"
 # client (same machine or remote)
 agentsctl config init
 # url = "http://127.0.0.1:8787"
-# token = <same as AGENTSD_TOKEN>
+# token = <same value as AGENTSD_TOKEN in ~/.config/agentsd/env>
 agentsctl status
 agentsctl            # opens TUI by default
 ```
 
-See [deploy/agentsd.user.service](../deploy/agentsd.user.service).
+See `man agentsd.service` and [deploy/agentsd.user.service](../deploy/agentsd.user.service).
 
 ## Server config (system-wide)
 
